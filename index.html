@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Backup Catatan Libur - HapidSys</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f6f9; color: #333; padding: 20px; }
+        .container { max-width: 950px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; position: relative; }
+
+        /* Banner Header */
+        .header-banner { 
+            background: linear-gradient(135deg, #1e3c72, #2a5298); 
+            color: white; 
+            padding: 25px 20px; 
+            border-bottom: 4px solid #f39c12; 
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .logo-box {
+            width: 85px;
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .header-text {
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .header-banner .main-title { font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: #f1c40f; margin-bottom: 5px; }
+        .header-banner h1 { font-size: 1.3rem; letter-spacing: 1px; margin-bottom: 4px; text-transform: uppercase; }
+        .header-banner h2 { font-size: 0.95rem; font-weight: 400; color: #ddd; margin-bottom: 12px; }
+
+        .user-profile-box { background: rgba(255, 255, 255, 0.15); display: inline-block; padding: 8px 20px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); text-align: center; }
+        .user-profile-box .user-name { font-size: 1rem; font-weight: bold; color: #fff; letter-spacing: 1px; }
+        .user-profile-box .user-detail { font-size: 0.8rem; color: #e0e0e0; margin-top: 2px; }
+
+        /* Form Area */
+        .form-section { padding: 25px; background-color: #fafafa; border-bottom: 1px solid #eee; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+        .full-width { grid-column: 1 / -1; }
+        .btn-container { display: flex; gap: 10px; }
+        .btn { padding: 12px 20px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; flex: 1; font-size: 0.95rem; }
+        .btn-submit { background-color: #27ae60; color: white; }
+        .btn-submit:hover { background-color: #219150; }
+        .btn-cancel { background-color: #7f8c8d; color: white; display: none; }
+        .btn-cancel:hover { background-color: #636e72; }
+
+        /* Log Section */
+        .log-section { padding: 25px; }
+        .log-section h3 { margin-bottom: 15px; color: #1e3c72; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid #ddd; }
+        th { background-color: #2c3e50; color: white; }
+        .badge-libur { background-color: #e67e22; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+
+        /* Tombol Aksi */
+        .action-btn-group { display: flex; gap: 6px; }
+        .action-btn { 
+            padding: 6px 12px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 0.8rem; 
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-edit { background-color: #f39c12; color: white; }
+        .btn-edit:hover { background-color: #d68910; transform: translateY(-1px); }
+        .btn-delete { background-color: #e74c3c; color: white; }
+        .btn-delete:hover { background-color: #c0392b; transform: translateY(-1px); }
+
+        /* Footer Watermark */
+        .footer-watermark { text-align: center; padding: 20px; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; background: #fafafa; }
+
+        @media (max-width: 600px) {
+            .header-content { flex-direction: column; }
+            .logo-box { width: 70px; height: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Banner -->
+    <div class="header-banner">
+        <div class="header-content">
+            <!-- Logo Kiri: SVG Hapid.sys -->
+            <div class="logo-box">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+                  <defs>
+                    <linearGradient id="aquaticBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#021526" />
+                      <stop offset="50%" stop-color="#032541" />
+                      <stop offset="100%" stop-color="#0e446d" />
+                    </linearGradient>
+                    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#00f2fe" />
+                      <stop offset="100%" stop-color="#4facfe" />
+                    </linearGradient>
+                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="8" result="blur" />
+                      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                  </defs>
+                  <rect width="500" height="500" rx="40" fill="url(#aquaticBg)"/>
+                  <circle cx="250" cy="200" r="120" fill="none" stroke="url(#cyanGrad)" stroke-width="4" stroke-dasharray="12 12" opacity="0.6"/>
+                  <path d="M 250,90 L 330,130 V 220 C 330,280 250,330 250,330 C 250,330 170,280 170,220 V 130 Z" 
+                        fill="none" stroke="url(#cyanGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+                  <path d="M 210,150 V 250" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M 290,150 V 250" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M 210,200 H 290" stroke="url(#cyanGrad)" stroke-width="12"/>
+                  <circle cx="210" cy="150" r="8" fill="#00f2fe"/>
+                  <circle cx="290" cy="150" r="8" fill="#00f2fe"/>
+                  <circle cx="210" cy="250" r="8" fill="#00f2fe"/>
+                  <circle cx="290" cy="250" r="8" fill="#00f2fe"/>
+                  <circle cx="250" cy="200" r="6" fill="#00f2fe"/>
+                  <text x="250" y="400" font-family="'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="38" fill="#ffffff" text-anchor="middle" letter-spacing="2">
+                    HAPID<tspan fill="#00f2fe">.SYS</tspan>
+                  </text>
+                  <text x="250" y="435" font-family="'Segoe UI', Roboto, sans-serif" font-weight="500" font-size="14" fill="#7ed6df" text-anchor="middle" letter-spacing="5">
+                    DIGITAL SYSTEMS &amp; LABS
+                  </text>
+                </svg>
+            </div>
+
+            <!-- Teks Tengah -->
+            <div class="header-text">
+                <div class="main-title">CATATAN BACKUP</div>
+                <h1>PT SPEKTA NAIMANGGALA HAFEZA</h1>
+                <h2>TELAGA KAHURIPAN</h2>
+                <div class="user-profile-box">
+                    <div class="user-name">HAPIDSYS</div>
+                    <div class="user-detail">PETUGAS NON SHIFT | PLETON 02</div>
+                </div>
+            </div>
+
+            <!-- Logo Kanan: SPEKTA Telaga Kahuripan -->
+            <div class="logo-box">
+                <img src="quality_restoration_20260820093100397.jpg" alt="Logo SPEKTA Telaga Kahuripan">
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-section">
+        <input type="hidden" id="editIndex" value="-1">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Nama Anggota Yang Dibackup</label>
+                <input type="text" id="namaYangDibackup" placeholder="Contoh: Budi / Ahmad">
+            </div>
+            <div class="form-group">
+                <label>Pleton Yang Dibackup</label>
+                <select id="pleton">
+                    <option value="Pleton 01">Pleton 01</option>
+                    <option value="Pleton 02">Pleton 02</option>
+                    <option value="Pleton 03">Pleton 03</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hari & Tanggal</label>
+                <input type="date" id="tanggal">
+            </div>
+            <div class="form-group">
+                <label>Libur Ke-</label>
+                <select id="liburKe">
+                    <option value="1">Libur Ke-1</option>
+                    <option value="2">Libur Ke-2</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label>Jam Backup</label>
+                <select id="jamOperasional">
+                    <option value="08.00 WIB s/d 20.00 WIB">08.00 WIB s/d 20.00 WIB</option>
+                    <option value="20.00 WIB s/d 08.00 WIB">20.00 WIB s/d 08.00 WIB</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label>Isi Catatan Backup</label>
+                <textarea id="catatan" rows="3" placeholder="Masukkan detail catatan backup..."></textarea>
+            </div>
+        </div>
+        <div class="btn-container">
+            <button type="button" class="btn btn-submit" id="btnSimpan" onclick="simpanLog()">Simpan Backup</button>
+            <button type="button" class="btn btn-cancel" id="btnBatal" onclick="batalEdit()">Batal Edit</button>
+        </div>
+    </div>
+
+    <!-- Log Section -->
+    <div class="log-section">
+        <h3>Riwayat backup</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th><th>Hari / Tanggal</th><th>Nama Dibackup</th><th>Pleton</th><th>Status</th><th>Jam</th><th>Catatan</th><th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tabelLog"></tbody>
+        </table>
+    </div>
+
+    <!-- Footer Watermark -->
+    <div class="footer-watermark">
+        &copy; 2026 Created by HapidSys
+    </div>
+</div>
+
+<script>
+    let dataLog = JSON.parse(localStorage.getItem('backupDataLibur')) || [];
+    document.getElementById('tanggal').valueAsDate = new Date();
+
+    function renderTabel() {
+        const tbody = document.getElementById('tabelLog'); tbody.innerHTML = '';
+        if (dataLog.length === 0) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#888;">Belum ada catatan backup.</td></tr>`; return; }
+        dataLog.forEach((item, index) => {
+            const row = document.createElement('tr');
+            const opsiTgl = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const tglFormatted = new Date(item.tanggal).toLocaleDateString('id-ID', opsiTgl);
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td><strong>${tglFormatted}</strong></td>
+                <td><strong>${item.namaYangDibackup}</strong></td>
+                <td>${item.pleton}</td>
+                <td><span class="badge-libur">Libur Ke-${item.liburKe}</span></td>
+                <td>${item.jam}</td>
+                <td>${item.catatan}</td>
+                <td>
+                    <div class="action-btn-group">
+                        <button class="action-btn btn-edit" onclick="editLog(${index})">Edit</button>
+                        <button class="action-btn btn-delete" onclick="hapusLog(${index})">Hapus</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function simpanLog() {
+        const namaYangDibackup = document.getElementById('namaYangDibackup').value.trim();
+        const pleton = document.getElementById('pleton').value;
+        const tanggal = document.getElementById('tanggal').value;
+        const liburKe = document.getElementById('liburKe').value;
+        const jam = document.getElementById('jamOperasional').value;
+        const catatan = document.getElementById('catatan').value.trim();
+        const editIndex = parseInt(document.getElementById('editIndex').value);
+
+        if (!namaYangDibackup || !tanggal || !catatan) { alert('Mohon lengkapi semua kolom!'); return; }
+        const logBaru = { namaYangDibackup, pleton, tanggal, liburKe, jam, catatan };
+        if (editIndex === -1) { dataLog.push(logBaru); } 
+        else { dataLog[editIndex] = logBaru; document.getElementById('editIndex').value = "-1"; document.getElementById('btnSimpan').innerText = "Simpan Backup"; document.getElementById('btnBatal').style.display = "none"; }
+        localStorage.setItem('backupDataLibur', JSON.stringify(dataLog));
+        document.getElementById('namaYangDibackup').value = ''; document.getElementById('catatan').value = '';
+        renderTabel();
+    }
+
+    function editLog(index) {
+        const item = dataLog[index];
+        document.getElementById('namaYangDibackup').value = item.namaYangDibackup;
+        document.getElementById('pleton').value = item.pleton;
+        document.getElementById('tanggal').value = item.tanggal;
+        document.getElementById('liburKe').value = item.liburKe;
+        document.getElementById('jamOperasional').value = item.jam;
+        document.getElementById('catatan').value = item.catatan;
+        document.getElementById('editIndex').value = index;
+        document.getElementById('btnSimpan').innerText = "Update Data";
+        document.getElementById('btnBatal').style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalEdit() {
+        document.getElementById('editIndex').value = "-1";
+        document.getElementById('btnSimpan').innerText = "Simpan Backup";
+        document.getElementById('btnBatal').style.display = "none";
+        document.getElementById('namaYangDibackup').value = ''; document.getElementById('catatan').value = '';
+    }
+
+    function hapusLog(index) { if (confirm('Hapus catatan ini?')) { dataLog.splice(index, 1); localStorage.setItem('backupDataLibur', JSON.stringify(dataLog)); renderTabel(); } }
+    renderTabel();
+</script>
+</body>
+</html>
