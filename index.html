@@ -152,12 +152,12 @@
                 <h1>PT SPEKTA NAIMANGGALA HAFEZA</h1>
                 <h2>TELAGA KAHURIPAN</h2>
                 <div class="user-profile-box">
-                    <div class="user-name">Hapid Sudirman</div>
+                    <div class="user-name">HAPID SUDIRMAN</div>
                     <div class="user-detail">PETUGAS NON SHIFT | PLETON 02</div>
                 </div>
             </div>
 
-            <!-- Logo Kanan: SPEKTA Telaga Kahuripan -->
+            <!-- Logo Kanan -->
             <div class="logo-box">
                 <img src="quality_restoration_20260820093100397.jpg" alt="Logo SPEKTA Telaga Kahuripan">
             </div>
@@ -229,16 +229,27 @@
 </div>
 
 <script>
+    // PASSWORD EDIT DAN HAPUS
+    const ADMIN_PASSWORD = "814418"; 
+
+    // Ambil data lama dari localStorage (biar awet ga hilang saat di-refresh)
     let dataLog = JSON.parse(localStorage.getItem('backupDataLibur')) || [];
     document.getElementById('tanggal').valueAsDate = new Date();
 
     function renderTabel() {
-        const tbody = document.getElementById('tabelLog'); tbody.innerHTML = '';
-        if (dataLog.length === 0) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#888;">Belum ada catatan backup.</td></tr>`; return; }
+        const tbody = document.getElementById('tabelLog'); 
+        tbody.innerHTML = '';
+
+        if (dataLog.length === 0) { 
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#888;">Belum ada catatan backup.</td></tr>`; 
+            return; 
+        }
+
         dataLog.forEach((item, index) => {
             const row = document.createElement('tr');
             const opsiTgl = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             const tglFormatted = new Date(item.tanggal).toLocaleDateString('id-ID', opsiTgl);
+
             row.innerHTML = `
                 <td>${index + 1}</td>
                 <td><strong>${tglFormatted}</strong></td>
@@ -267,16 +278,39 @@
         const catatan = document.getElementById('catatan').value.trim();
         const editIndex = parseInt(document.getElementById('editIndex').value);
 
-        if (!namaYangDibackup || !tanggal || !catatan) { alert('Mohon lengkapi semua kolom!'); return; }
+        if (!namaYangDibackup || !tanggal || !catatan) { 
+            alert('Mohon lengkapi semua kolom!'); 
+            return; 
+        }
+
         const logBaru = { namaYangDibackup, pleton, tanggal, liburKe, jam, catatan };
-        if (editIndex === -1) { dataLog.push(logBaru); } 
-        else { dataLog[editIndex] = logBaru; document.getElementById('editIndex').value = "-1"; document.getElementById('btnSimpan').innerText = "Simpan Backup"; document.getElementById('btnBatal').style.display = "none"; }
+
+        if (editIndex === -1) { 
+            dataLog.push(logBaru); 
+        } else { 
+            dataLog[editIndex] = logBaru; 
+            document.getElementById('editIndex').value = "-1"; 
+            document.getElementById('btnSimpan').innerText = "Simpan Backup"; 
+            document.getElementById('btnBatal').style.display = "none"; 
+        }
+
+        // Simpan permanen ke memori browser
         localStorage.setItem('backupDataLibur', JSON.stringify(dataLog));
-        document.getElementById('namaYangDibackup').value = ''; document.getElementById('catatan').value = '';
+
+        // Reset Form Input
+        document.getElementById('namaYangDibackup').value = ''; 
+        document.getElementById('catatan').value = '';
+
         renderTabel();
     }
 
     function editLog(index) {
+        const inputPass = prompt("Masukkan Password untuk Mengedit:");
+        if (inputPass !== ADMIN_PASSWORD) {
+            alert("Password Salah! Akses ditolak.");
+            return;
+        }
+
         const item = dataLog[index];
         document.getElementById('namaYangDibackup').value = item.namaYangDibackup;
         document.getElementById('pleton').value = item.pleton;
@@ -294,10 +328,25 @@
         document.getElementById('editIndex').value = "-1";
         document.getElementById('btnSimpan').innerText = "Simpan Backup";
         document.getElementById('btnBatal').style.display = "none";
-        document.getElementById('namaYangDibackup').value = ''; document.getElementById('catatan').value = '';
+        document.getElementById('namaYangDibackup').value = ''; 
+        document.getElementById('catatan').value = '';
     }
 
-    function hapusLog(index) { if (confirm('Hapus catatan ini?')) { dataLog.splice(index, 1); localStorage.setItem('backupDataLibur', JSON.stringify(dataLog)); renderTabel(); } }
+    function hapusLog(index) { 
+        const inputPass = prompt("Masukkan Password untuk Menghapus:");
+        if (inputPass !== ADMIN_PASSWORD) {
+            alert("Password Salah! Akses ditolak.");
+            return;
+        }
+
+        if (confirm('Hapus catatan ini?')) { 
+            dataLog.splice(index, 1); 
+            localStorage.setItem('backupDataLibur', JSON.stringify(dataLog)); 
+            renderTabel(); 
+        } 
+    }
+
+    // Tampilkan data langsung saat web pertama kali dibuka
     renderTabel();
 </script>
 </body>
